@@ -42,15 +42,27 @@ final class CreateTaskSkill implements ToolInterface
         /** @var array<string, scalar|null> $scalars */
         $scalars = array_filter($arguments, static fn (mixed $value): bool => $value === null || is_scalar($value));
 
-        return ToolResult::text($this->invoke($scalars));
+        return $this->run($scalars);
     }
 
     /** @param array<string, scalar|null> $arguments */
     public function invoke(array $arguments): string
     {
+        return $this->run($arguments)->text;
+    }
+
+    /**
+     * A task that cannot be made or found is an error the caller reads
+     * (ToolResult::error), not a success with a sorry in it (CodeRabbit,
+     * tasks#17). The old executor still gets the same words through invoke().
+     *
+     * @param array<string, scalar|null> $arguments
+     */
+    private function run(array $arguments): ToolResult
+    {
         $title = trim((string) ($arguments['title'] ?? ''));
         if ($title === '') {
-            return 'What should the task be?';
+            return ToolResult::error('What should the task be?');
         }
 
         $automatedArg = strtolower(trim((string) ($arguments['automated'] ?? '')));
@@ -79,10 +91,10 @@ final class CreateTaskSkill implements ToolInterface
         );
 
         if ($automated) {
-            return 'Added "' . $title . '" and started it — I\'ll let you know here when it\'s done.';
+            return ToolResult::text('Added "' . $title . '" and started it — I\'ll let you know here when it\'s done.');
         }
 
-        return 'Added "' . $title . '" to your tasks.';
+        return ToolResult::text('Added "' . $title . '" to your tasks.');
     }
 
     /**

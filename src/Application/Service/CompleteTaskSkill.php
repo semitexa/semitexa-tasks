@@ -38,15 +38,27 @@ final class CompleteTaskSkill implements ToolInterface
         /** @var array<string, scalar|null> $scalars */
         $scalars = array_filter($arguments, static fn (mixed $value): bool => $value === null || is_scalar($value));
 
-        return ToolResult::text($this->invoke($scalars));
+        return $this->run($scalars);
     }
 
     /** @param array<string, scalar|null> $arguments */
     public function invoke(array $arguments): string
     {
+        return $this->run($arguments)->text;
+    }
+
+    /**
+     * A task that cannot be made or found is an error the caller reads
+     * (ToolResult::error), not a success with a sorry in it (CodeRabbit,
+     * tasks#17). The old executor still gets the same words through invoke().
+     *
+     * @param array<string, scalar|null> $arguments
+     */
+    private function run(array $arguments): ToolResult
+    {
         $q = strtolower(trim((string) ($arguments['title'] ?? '')));
         if ($q === '') {
-            return 'Which task should I mark done?';
+            return ToolResult::error('Which task should I mark done?');
         }
 
         $store = new TaskStore();
@@ -64,11 +76,11 @@ final class CompleteTaskSkill implements ToolInterface
         }
 
         if ($match === null) {
-            return 'I couldn\'t find an open task matching "' . trim((string) ($arguments['title'] ?? '')) . '".';
+            return ToolResult::error('I couldn\'t find an open task matching "' . trim((string) ($arguments['title'] ?? '')) . '".');
         }
 
         $store->complete($match->getId());
 
-        return 'Marked done: "' . $match->getTitle() . '". Nice.';
+        return ToolResult::text('Marked done: "' . $match->getTitle() . '". Nice.');
     }
 }
