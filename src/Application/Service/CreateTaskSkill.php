@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Semitexa\Tasks\Application\Service;
 
-use Semitexa\Llm\Attribute\AsAiSkill;
-use Semitexa\Llm\Domain\Contract\InvocableSkillInterface;
-use Semitexa\Llm\Domain\Enum\AiArgumentPolicy;
-use Semitexa\Llm\Domain\Enum\AiConfirmationMode;
-use Semitexa\Llm\Domain\Enum\AiRiskLevel;
 use Semitexa\Os\Application\Service\OsPreferences;
+use Semitexa\Core\Tool\AsTool;
+use Semitexa\Core\Tool\ToolConfirmation;
+use Semitexa\Core\Tool\ToolInterface;
+use Semitexa\Core\Tool\ToolCall;
+use Semitexa\Core\Tool\ToolResult;
 
 /**
  * Add a task by talking to the OS ("add a task to write the launch post",
@@ -18,14 +18,13 @@ use Semitexa\Os\Application\Service\OsPreferences;
  * estimate — an automated task the background tick completes and the assistant
  * then reports proactively.
  */
-#[AsAiSkill(
+#[AsTool(
     name: 'create-task',
     summary: 'Add a task to the task manager.',
     useWhen: 'The user wants to add / create a task, to-do or reminder (e.g. "add a task to X", "remind me to Y", "додай задачу Z"). Put a short imperative title in `title`. If they want it to run automatically, set `automated` to "1" and put an estimated duration in seconds in `eta_seconds`. Optionally a `deadline` as ABSOLUTE "YYYY-MM-DD HH:MM" (24h) resolved from the current date — never a relative word.',
     avoidWhen: 'The user wants to COMPLETE a task (use complete-task), LIST tasks (use list-tasks) or OPEN the task window (use Tasks).',
-    riskLevel: AiRiskLevel::Low,
-    confirmation: AiConfirmationMode::Never,
-    argumentPolicy: AiArgumentPolicy::Allowlisted,
+    destructive: false,
+    confirmation: ToolConfirmation::Never,
     exposeArguments: ['title', 'automated', 'eta_seconds', 'deadline'],
     argumentHints: [
         'title' => 'Short imperative task title, max 8 words (e.g. "Buy groceries").',
@@ -33,15 +32,37 @@ use Semitexa\Os\Application\Service\OsPreferences;
         'eta_seconds' => 'Estimated duration in seconds (only with automated).',
         'deadline' => 'Optional ABSOLUTE "YYYY-MM-DD HH:MM" (24h) — never a relative word.',
     ],
-    channels: ['web'],
+    surfaces: ['web'],
 )]
-final class CreateTaskSkill implements InvocableSkillInterface
+final class CreateTaskSkill implements ToolInterface
 {
+    public function call(array $arguments, ToolCall $call): ToolResult
+    {
+        // invoke() takes what the old skill executor let through: scalars and null.
+        /** @var array<string, scalar|null> $scalars */
+        $scalars = array_filter($arguments, static fn (mixed $value): bool => $value === null || is_scalar($value));
+
+        return $this->run($scalars);
+    }
+
+    /** @param array<string, scalar|null> $arguments */
     public function invoke(array $arguments): string
+    {
+        return $this->run($arguments)->text;
+    }
+
+    /**
+     * A task that cannot be made or found is an error the caller reads
+     * (ToolResult::error), not a success with a sorry in it (CodeRabbit,
+     * tasks#17). The old executor still gets the same words through invoke().
+     *
+     * @param array<string, scalar|null> $arguments
+     */
+    private function run(array $arguments): ToolResult
     {
         $title = trim((string) ($arguments['title'] ?? ''));
         if ($title === '') {
-            return 'What should the task be?';
+            return ToolResult::error('What should the task be?');
         }
 
         $automatedArg = strtolower(trim((string) ($arguments['automated'] ?? '')));
@@ -70,10 +91,10 @@ final class CreateTaskSkill implements InvocableSkillInterface
         );
 
         if ($automated) {
-            return 'Added "' . $title . '" and started it — I\'ll let you know here when it\'s done.';
+            return ToolResult::text('Added "' . $title . '" and started it — I\'ll let you know here when it\'s done.');
         }
 
-        return 'Added "' . $title . '" to your tasks.';
+        return ToolResult::text('Added "' . $title . '" to your tasks.');
     }
 
     /**
