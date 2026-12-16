@@ -66,7 +66,8 @@ final class TaskTickerTest extends TestCase
                 updated_at TEXT NOT NULL,
                 progress INTEGER,
                 detail TEXT,
-                completed_at TEXT
+                completed_at TEXT,
+                started_by TEXT
             )',
         );
         $db->execute(
@@ -76,7 +77,8 @@ final class TaskTickerTest extends TestCase
                 role TEXT NOT NULL,
                 text TEXT NOT NULL,
                 meta_json TEXT NOT NULL,
-                created_at TEXT NOT NULL
+                created_at TEXT NOT NULL,
+                owner_id TEXT
             )',
         );
 
