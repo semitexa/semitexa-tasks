@@ -6,6 +6,7 @@ namespace Semitexa\Tasks\Application\Service;
 
 use Semitexa\Os\Application\Service\OsPreferences;
 use Semitexa\Core\Tool\AsTool;
+use Semitexa\Core\Tool\PartOfApp;
 use Semitexa\Core\Tool\ToolConfirmation;
 use Semitexa\Core\Tool\ToolInterface;
 use Semitexa\Core\Tool\ToolCall;
@@ -18,6 +19,7 @@ use Semitexa\Core\Tool\ToolResult;
  * estimate — an automated task the background tick completes and the assistant
  * then reports proactively.
  */
+#[PartOfApp(TasksSkill::class)]
 #[AsTool(
     name: 'create-task',
     summary: 'Add a task to the task manager.',

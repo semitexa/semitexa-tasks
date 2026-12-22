@@ -7,6 +7,7 @@ namespace Semitexa\Tasks\Application\Service;
 use Semitexa\Tasks\Domain\Enum\TaskStatus;
 use Semitexa\Tasks\Domain\Model\Task;
 use Semitexa\Core\Tool\AsTool;
+use Semitexa\Core\Tool\PartOfApp;
 use Semitexa\Core\Tool\ToolConfirmation;
 use Semitexa\Core\Tool\ToolInterface;
 use Semitexa\Core\Tool\ToolCall;
@@ -17,6 +18,7 @@ use Semitexa\Core\Tool\ToolResult;
  * the backup"). The planner passes the task's title (or a distinctive fragment);
  * this matches it against the open tasks and completes the match.
  */
+#[PartOfApp(TasksSkill::class)]
 #[AsTool(
     name: 'complete-task',
     summary: 'Mark a task as done.',
