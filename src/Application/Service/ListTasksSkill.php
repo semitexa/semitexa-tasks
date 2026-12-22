@@ -7,6 +7,7 @@ namespace Semitexa\Tasks\Application\Service;
 use Semitexa\Tasks\Domain\Enum\TaskStatus;
 use Semitexa\Tasks\Domain\Model\Task;
 use Semitexa\Core\Tool\AsTool;
+use Semitexa\Core\Tool\PartOfApp;
 use Semitexa\Core\Tool\ToolConfirmation;
 use Semitexa\Core\Tool\ToolArgumentPolicy;
 use Semitexa\Core\Tool\ToolInterface;
@@ -17,6 +18,7 @@ use Semitexa\Core\Tool\ToolResult;
  * Answer "what are my tasks?" in the chat — a short readout of the open tasks
  * (title, status, and progress for anything running).
  */
+#[PartOfApp(TasksSkill::class)]
 #[AsTool(
     name: 'list-tasks',
     summary: 'Tell the user their open tasks.',
