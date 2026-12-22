@@ -38,6 +38,7 @@
         "semitexa": {
             "floors": {
                 "semitexa/core": "next",
+                "semitexa/os": "next",
                 "semitexa/llm": "2026.12.10.1734"
             }
         }
