@@ -50,6 +50,7 @@ __APP_HEAD__
   .pill.in_progress{background:rgba(var(--accent-rgb),.16);color:var(--accent)}
   .pill.blocked{background:color-mix(in srgb,var(--os-warn) 18%,transparent);color:var(--os-warn)}
   .pill.done{background:color-mix(in srgb,var(--os-ok) 16%,transparent);color:var(--os-ok)}
+  .pill.cancelled{background:none;box-shadow:inset 0 0 0 1px rgba(var(--os-line-rgb),.3)}
   .auto{font-size:12px;color:var(--accent);border:1px solid rgba(var(--accent-rgb),.35);border-radius:999px;padding:2px 9px}
   .bar{height:6px;border-radius:999px;background:rgba(var(--os-line-rgb),.16);margin-top:12px;overflow:hidden}
   .bar>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
