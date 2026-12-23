@@ -10,6 +10,7 @@ use Semitexa\Core\Contract\TypedHandlerInterface;
 use Semitexa\Core\Http\CspNonce;
 use Semitexa\Core\Http\Response\ResourceResponse;
 use Semitexa\Ssr\Application\Service\Asset\AssetManager;
+use Semitexa\Os\Application\Service\OsAppHead;
 use Semitexa\Os\Application\Service\OsPreferences;
 use Semitexa\Tasks\Application\Payload\Request\TasksAppPayload;
 
@@ -29,51 +30,38 @@ final class TasksAppHandler implements TypedHandlerInterface
         $html = <<<'HTML'
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tasks</title>
+__APP_HEAD__
 <style>
-  :root { --bg:#0a1a2f; --panel:#0f2136; --line:rgba(var(--line-rgb),.16); --text:#d6e6ff; --dim:#6f8bb0; --accent:#37b7ff; }
-  * { box-sizing: border-box; }
-  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font:400 15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
-  .wrap { max-width:820px; margin:0 auto; padding:22px 22px 40px; }
-  h1 { font-size:22px; font-weight:700; margin:0; letter-spacing:-.01em; }
-  .sub { color:var(--dim); font-size:13px; margin-top:2px; }
-  .new { display:flex; gap:8px; align-items:center; margin:18px 0 10px; flex-wrap:wrap; }
-  .new input[type=text] { flex:1; min-width:200px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; color:var(--text); font:inherit; outline:none; }
-  .new input[type=text]:focus { border-color:var(--accent); }
-  .new input[type=number] { width:78px; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; color:var(--text); font:inherit; outline:none; }
-  .new label { display:inline-flex; align-items:center; gap:6px; color:var(--dim); font-size:13px; cursor:pointer; user-select:none; }
-  .btn { border:none; border-radius:10px; padding:10px 16px; font:600 14px/1 inherit; cursor:pointer; background:rgba(var(--accent-rgb),.18); color:var(--accent); }
-  .btn:hover { background:rgba(var(--accent-rgb),.3); }
-  .btn.mini { padding:6px 10px; font-size:12px; background:rgba(var(--line-rgb),.12); color:var(--text3); }
-  .btn.mini:hover { background:rgba(var(--line-rgb),.22); }
-  .btn.go { background:rgba(94,234,212,.16); color:var(--ok); }
-  .btn.x { background:transparent; color:var(--dim); padding:6px 8px; }
-  .btn.x:hover { color:#e0655f; }
-  ul { list-style:none; margin:14px 0 0; padding:0; display:flex; flex-direction:column; gap:10px; }
-  li { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
-  li.done { opacity:.62; }
-  .row { display:flex; align-items:center; gap:12px; }
-  .title { flex:1; font-weight:500; }
-  li.done .title { text-decoration:line-through; }
-  .pill { font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:3px 9px; border-radius:999px; white-space:nowrap; }
-  .pill.todo { background:rgba(var(--line-rgb),.16); color:var(--text3); }
-  .pill.in_progress { background:rgba(var(--accent-rgb),.16); color:var(--accent); }
-  .pill.blocked { background:rgba(245,196,81,.16); color:#f5c451; }
-  .pill.done { background:rgba(94,234,212,.16); color:var(--ok); }
-  .pill.cancelled { background:rgba(var(--line-rgb),.1); color:var(--dim); }
-  .auto { font-size:11px; color:var(--accent); border:1px solid rgba(var(--accent-rgb),.35); border-radius:999px; padding:2px 7px; }
-  .bar { height:6px; border-radius:999px; background:rgba(var(--line-rgb),.14); margin-top:10px; overflow:hidden; }
-  .bar > i { display:block; height:100%; background:var(--accent); border-radius:999px; transition:width .4s; }
-  .meta { display:flex; gap:14px; margin-top:8px; color:var(--dim); font-size:12px; flex-wrap:wrap; }
-  .meta .over { color:#e0655f; }
-  .acts { display:flex; gap:6px; }
-  .empty { color:var(--dim); text-align:center; padding:40px 10px; }
-  .err { color:#e0655f; font-size:13px; margin:0 0 6px; }
-  :root{--accent-rgb:55,183,255;--line-rgb:148,163,184;--text3:#a8b8d4;--ok:#5eead4}
-  :root[data-mode=light]{color-scheme:light;--bg:#f4f7fb;--panel:#ffffff;--line:rgba(100,116,139,.25);--text:#243447;
-    --dim:#5b6c82;--accent:#1e7fb8;--accent-rgb:30,127,184;--line-rgb:100,116,139;--text3:#3b4c61;--ok:#0e8a72}
-</style><script src="__THEME_SYNC_JS__"></script>
+  .wrap{max-width:860px;margin:0 auto}
+  .new{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 20px}
+  .new input[type=text]{flex:1;min-width:200px}
+  .new input[type=number]{width:96px}
+  .new label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+  .btn.mini{min-height:34px;padding:0 14px;background:rgba(var(--os-line-rgb),.16);color:var(--os-text-2)}
+  .btn.go{background:color-mix(in srgb,var(--os-ok) 18%,transparent);color:var(--os-ok)}
+  .btn.x{min-height:34px;padding:0 10px;background:transparent;color:var(--os-text-mute)}
+  .btn.x:hover{color:var(--os-danger)}
+  ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  li{padding:14px 18px;background:var(--os-card);border:1px solid var(--os-hairline);border-radius:14px}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+  .title{flex:1;min-width:140px;font-weight:500;color:var(--os-text);overflow-wrap:anywhere}
+  li.done .title{color:var(--os-text-mute);text-decoration:line-through}
+  .pill{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:rgba(var(--os-line-rgb),.16);color:var(--os-text-3)}
+  .pill.in_progress{background:rgba(var(--accent-rgb),.16);color:var(--accent)}
+  .pill.blocked{background:color-mix(in srgb,var(--os-warn) 18%,transparent);color:var(--os-warn)}
+  .pill.done{background:color-mix(in srgb,var(--os-ok) 16%,transparent);color:var(--os-ok)}
+  .pill.cancelled{background:none;box-shadow:inset 0 0 0 1px rgba(var(--os-line-rgb),.3)}
+  .auto{font-size:12px;color:var(--accent);border:1px solid rgba(var(--accent-rgb),.35);border-radius:999px;padding:2px 9px}
+  .bar{height:6px;border-radius:999px;background:rgba(var(--os-line-rgb),.16);margin-top:12px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
+  .meta{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;color:var(--os-text-mute);font-size:13px}
+  .meta .over{color:var(--os-danger)}
+  .acts{display:flex;gap:8px}
+  body.os-app .empty{text-align:center;padding:48px 10px;font-size:15px}
+  .err{color:var(--os-danger);font-size:14px;margin:0 0 12px}
+</style>
 </head>
-<body><div class="wrap">
+<body class="os-app"><div class="wrap">
   <h1>Tasks</h1>
   <div class="sub" id="sub">—</div>
   <div class="new">
@@ -97,7 +85,7 @@ HTML;
         // The page's scripts are static assets (fingerprinted, cached immutable);
         // nothing executable is left inline.
         $html = strtr($html, [
-            '__THEME_SYNC_JS__' => AssetManager::getUrl('js/app-theme-sync.js', 'os'),
+            '__APP_HEAD__' => OsAppHead::html(),
             '__TASKS_APP_JS__' => AssetManager::getUrl('js/tasks-app.js', 'tasks'),
             // Platform UI's client core holds the CSRF rule every write here needs.
             '__UI_CORE_JS__' => AssetManager::getUrl('js/ui-core.js', 'platform-ui'),
