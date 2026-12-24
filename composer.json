@@ -15,7 +15,7 @@
         "semitexa/orm": "*",
         "semitexa/update": "*",
         "semitexa/llm": ">=2026.12.10.1734 || dev-master",
-        "semitexa/os": ">=2026.12.22.1750 || dev-master",
+        "semitexa/os": ">=2026.12.24.0813 || dev-master",
         "semitexa/platform-ui": "*",
         "semitexa/ssr": "*",
         "semitexa/authorization": "*"
@@ -38,7 +38,7 @@
         "semitexa": {
             "floors": {
                 "semitexa/core": "2026.12.22.1750",
-                "semitexa/os": "next",
+                "semitexa/os": "2026.12.24.0813",
                 "semitexa/llm": "2026.12.10.1734"
             }
         }
