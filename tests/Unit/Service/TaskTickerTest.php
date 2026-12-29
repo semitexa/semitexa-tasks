@@ -6,11 +6,18 @@ namespace Semitexa\Tasks\Tests\Unit\Service;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Semitexa\Core\Discovery\ClassDiscovery;
+use Semitexa\Orm\Application\Service\Schema\SchemaCollector;
+use Semitexa\Orm\Application\Service\Schema\SqliteSchemaComparator;
+use Semitexa\Orm\Application\Service\Sync\SyncEngine;
 use Semitexa\Orm\Domain\Model\ConnectionConfig;
 use Semitexa\Orm\OrmManager;
+use Semitexa\Os\Application\Db\MySQL\Model\ConversationTurnResource;
+use Semitexa\Os\Application\Db\MySQL\Model\ProcessResource;
 use Semitexa\Os\Application\Service\ConversationStore;
 use Semitexa\Os\Application\Service\OsPreferences;
 use Semitexa\Os\Application\Service\ProcessRegistry;
+use Semitexa\Tasks\Application\Db\MySQL\Model\TaskResource;
 use Semitexa\Tasks\Application\Service\TaskStore;
 use Semitexa\Tasks\Application\Service\TaskTicker;
 use Semitexa\Tasks\Application\Service\TodayPlanReporter;
@@ -38,49 +45,12 @@ final class TaskTickerTest extends TestCase
         $this->orm = new OrmManager(config: new ConnectionConfig(driver: 'sqlite', sqliteMemory: true));
         $db = $this->orm->getAdapter();
 
-        $db->execute(
-            'CREATE TABLE os_task (
-                id TEXT PRIMARY KEY,
-                tenant_id TEXT,
-                title TEXT NOT NULL,
-                status TEXT NOT NULL,
-                progress INTEGER NOT NULL DEFAULT 0,
-                automated INTEGER NOT NULL DEFAULT 0,
-                source TEXT NOT NULL DEFAULT "user",
-                created_at TEXT NOT NULL,
-                eta_seconds INTEGER,
-                deadline TEXT,
-                started_at TEXT,
-                completed_at TEXT
-            )',
-        );
-        $db->execute(
-            'CREATE TABLE os_process (
-                id TEXT PRIMARY KEY,
-                tenant_id TEXT,
-                source TEXT NOT NULL,
-                origin TEXT NOT NULL,
-                title TEXT NOT NULL,
-                status TEXT NOT NULL,
-                started_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL,
-                progress INTEGER,
-                detail TEXT,
-                completed_at TEXT,
-                started_by TEXT
-            )',
-        );
-        $db->execute(
-            'CREATE TABLE os_conversation_turn (
-                id TEXT PRIMARY KEY,
-                tenant_id TEXT,
-                role TEXT NOT NULL,
-                text TEXT NOT NULL,
-                meta_json TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                owner_id TEXT
-            )',
-        );
+        // Made of the models: a copy of their columns here fell behind each time one of the packages got a new one.
+        $models = $this->createStub(ClassDiscovery::class);
+        $models->method('findClassesWithAttribute')->willReturn([TaskResource::class, ProcessResource::class, ConversationTurnResource::class]);
+        foreach ((new SyncEngine($db))->buildPlan((new SqliteSchemaComparator($db))->compare((new SchemaCollector($models, 'sqlite'))->collect()))->getOperations() as $made) {
+            $db->execute($made->sql);
+        }
 
         $this->tasks = new TaskStore();
         $this->overOrm($this->tasks);
