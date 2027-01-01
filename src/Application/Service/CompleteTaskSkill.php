@@ -25,7 +25,7 @@ use Semitexa\Core\Tool\ToolResult;
     useWhen: 'The user says a task is finished / done / complete (e.g. "mark X done", "I finished Y", "познач Z виконаною"). Put the task title or a distinctive fragment of it in `title`.',
     avoidWhen: 'The user wants to ADD a task (use create-task) or LIST tasks (use list-tasks).',
     destructive: false,
-    confirmation: ToolConfirmation::Never,
+    confirmation: ToolConfirmation::WhenMutating,
     exposeArguments: ['title'],
     argumentHints: [
         'title' => 'The task title or a distinctive fragment of it.',

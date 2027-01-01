@@ -26,7 +26,7 @@ use Semitexa\Core\Tool\ToolResult;
     useWhen: 'The user wants to add / create a task, to-do or reminder (e.g. "add a task to X", "remind me to Y", "додай задачу Z"). Put a short imperative title in `title`. If they want it to run automatically, set `automated` to "1" and put an estimated duration in seconds in `eta_seconds`. Optionally a `deadline` as ABSOLUTE "YYYY-MM-DD HH:MM" (24h) resolved from the current date — never a relative word.',
     avoidWhen: 'The user wants to COMPLETE a task (use complete-task), LIST tasks (use list-tasks) or OPEN the task window (use Tasks).',
     destructive: false,
-    confirmation: ToolConfirmation::Never,
+    confirmation: ToolConfirmation::WhenMutating,
     exposeArguments: ['title', 'automated', 'eta_seconds', 'deadline'],
     argumentHints: [
         'title' => 'Short imperative task title, max 8 words (e.g. "Buy groceries").',
