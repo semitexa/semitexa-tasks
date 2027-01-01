@@ -24,7 +24,7 @@ use Semitexa\Core\Tool\ToolResult;
     summary: 'Tell the user their open tasks.',
     useWhen: 'The user asks what tasks / to-dos they have, what is left, or their task status (e.g. "what are my tasks", "what\'s on my list", "які в мене задачі") and wants the answer in chat rather than opening the window.',
     avoidWhen: 'The user wants to OPEN the task manager window (use Tasks), ADD (create-task) or COMPLETE (complete-task) a task.',
-    destructive: false,
+    readOnly: true,
     confirmation: ToolConfirmation::Never,
     argumentPolicy: ToolArgumentPolicy::None,
     surfaces: ['web'],
